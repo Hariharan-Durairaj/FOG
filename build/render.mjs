@@ -58,10 +58,10 @@ const tabbar = (r, tab, current = 'page') =>
 const barLinks = (r, tab, current = 'page') =>
   `<nav class="bar-links" aria-label="Shortcuts">${TABS.filter((t) => t.long).map((t) => `<a href="${r}${t.url}"${t.key === tab ? ` aria-current="${current}"` : ''}>${esc(t.long)}</a>`).join('')}</nav>`;
 
-// Footer: the Government of South Australia logo on navy. Left out on the Call and what3words pages.
+// Footer: the Government of South Australia logo on navy, linking to sa.gov.au (config.govUrl). Left out on the Call and what3words pages.
 const footer = (r) =>
   govLogo
-    ? `<footer class="foot"><div class="foot-in"><img class="foot-gov" src="${r}${govLogo.src}" alt="Government of South Australia" width="${govLogo.width}" height="${govLogo.height}"></div></footer>`
+    ? `<footer class="foot"><div class="foot-in"><a class="foot-link" href="${esc(config.govUrl || 'https://www.sa.gov.au/')}" target="_blank" rel="noopener"><img class="foot-gov" src="${r}${govLogo.src}" alt="Government of South Australia website" width="${govLogo.width}" height="${govLogo.height}"></a></div></footer>`
     : '';
 
 // Header: three fixed slots on phones and tablets (back | SES logo | search); logo, title and links on wide screens.

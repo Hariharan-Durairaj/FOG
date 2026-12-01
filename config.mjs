@@ -60,5 +60,8 @@ export default {
   // Menu: "Report a problem with this page" opens an email to this address. Leave empty to hide the item.
   feedbackEmail: 'hariharan.durairaj@eso.sa.gov.au',
 
+  // Footer: the Government of South Australia logo links here (opens in a new tab)
+  govUrl: 'https://www.sa.gov.au/',
+
   colours: { theme: '#1e3d78', background: '#f4f6fa' }, // SES Navy (brand guide: #1E3D78) and the page background
 };
