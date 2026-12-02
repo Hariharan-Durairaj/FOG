@@ -492,7 +492,7 @@ dialog { color: var(--text); }
   * { transition: none !important; scroll-behavior: auto !important; }
 }
 /* ---------- Dark theme (chosen in the menu: Dark, or Match phone; light is the default) ---------- */
-/* The header, footer and buttons stay SES Navy; the caution card keeps its yellow sign band. */
+/* The header, footer and buttons stay SES Navy (darker); the caution card keeps a dimmed gold sign band. */
 /* Neutral dark grays so the SES Navy header, footer and large tiles stand out as brand colour; orange is the accent. */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -511,12 +511,18 @@ dialog { color: var(--text); }
   --accent-line: #8a4a1c;
   --accent-hover: #3a3029;
   --table-line: #45484e;
-  --caution-border: #ffd400;
+  --caution-border: #6e5a17; /* dim gold, so the sign card doesn't glare */
+  --accent: #d95700; /* SES Orange toned down for the footer line, tab marker and large-tile icon squares */
   --link: #8fb7ff;
   --focus: #ff7a1a;
 }
 [data-theme="dark"] .tabbar { box-shadow: 0 -2px 10px rgba(0, 0, 0, .4); }
-[data-theme="dark"] mark { color: #1a1a1a; }
+/* Softer versions of the bright light-mode fills */
+[data-theme="dark"] mark { background: #5c4b12; color: var(--text); }
+[data-theme="dark"] .home-card h2 { background: #bf9b1e; } /* caution band: dark text on gold, 6.5:1 */
+[data-theme="dark"] .notice { background: #3a3215; color: #f2dc9a; }
+/* White PDF pages and pictures dimmed a little so they don't flash on the dark page */
+[data-theme="dark"] .pdf-page img, [data-theme="dark"] .prose img, [data-theme="dark"] .gallery img, [data-theme="dark"] .viewer img { filter: brightness(.88); }
 /* Section icons: orange glyphs on the faint warm square (6:1 or better) */
 [data-theme="dark"] .icon, [data-theme="dark"] .home-quick .qa-icon, [data-theme="dark"] .section-list .row-icon svg { color: #ff8533; }
 [data-theme="dark"] .entry-xl .icon { color: var(--ink); }
