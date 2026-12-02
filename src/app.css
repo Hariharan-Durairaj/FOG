@@ -496,6 +496,7 @@ dialog { color: var(--text); }
 /* Neutral dark grays so the SES Navy header, footer and large tiles stand out as brand colour; orange is the accent. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --ink: #152b54; /* SES Navy hue, darker so the header, footer, large tiles and buttons sit quietly on the dark page */
   --text: #e8e9eb;
   --ink-soft: #c6c8cc;
   --muted: #a3a6ac;
@@ -520,9 +521,9 @@ dialog { color: var(--text); }
 [data-theme="dark"] .icon, [data-theme="dark"] .home-quick .qa-icon, [data-theme="dark"] .section-list .row-icon svg { color: #ff8533; }
 [data-theme="dark"] .entry-xl .icon { color: var(--ink); }
 [data-theme="dark"] .entry:hover, [data-theme="dark"] .result:hover { box-shadow: none; }
-/* Home search field in the navy band on phones and tablets: border 3.8:1 on navy */
+/* Home search field in the navy band on phones and tablets: a shade darker than the band, light border */
 @media (max-width: 999px) {
-  [data-theme="dark"] .home .search input { background: #16305f; border-color: #8a9cc4; }
+  [data-theme="dark"] .home .search input { background: #0f1f3d; border-color: #8a9cc4; }
 }
 /* Word documents: shaded cells and highlights keep dark text; strong colours are lifted so they read on the dark page */
 [data-theme="dark"] .prose [style*="background-color"] { color: #1a1a1a; }

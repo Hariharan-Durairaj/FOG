@@ -141,6 +141,8 @@
     const dark = choice === 'dark' || (choice === 'auto' && darkQuery.matches);
     if (dark) document.documentElement.dataset.theme = 'dark';
     else delete document.documentElement.dataset.theme;
+    // Phone browser bar follows the header navy (darker in dark mode)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ink').trim());
   };
   darkQuery.addEventListener?.('change', applyTheme);
   applyTheme();
