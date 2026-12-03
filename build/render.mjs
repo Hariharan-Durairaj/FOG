@@ -378,13 +378,6 @@ export function locationPage({ w3wKey }) {
 <p class="loc-error" id="loc-error" role="alert" hidden></p>
 <div class="loc-actions"><button class="big-btn" id="locate" type="button">${ui.location}<span>Show my location</span></button><button type="button" class="line-btn" id="loc-copy" hidden>Copy</button></div>
 </section>
-${w3wKey ? `<section class="loc-card" aria-labelledby="w3w-find-title" id="w3w-find" data-key="${esc(w3wKey)}">
-<h2 id="w3w-find-title">Find a what3words address</h2>
-<p class="meta">Type the three words you were given. Needs signal.</p>
-<form class="w3w-form" id="w3w-form" autocomplete="off"><label class="sr" for="w3w">what3words address</label><span class="w3w-prefix" aria-hidden="true">///</span><input id="w3w" type="text" inputmode="text" placeholder="word.word.word" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
-<p class="meta" id="w3w-status" aria-live="polite"></p>
-<ul class="w3w-results" id="w3w-results"></ul>
-</section>` : ''}
 </div>`,
   });
 }

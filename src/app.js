@@ -576,56 +576,6 @@
     locate.click();
   }
 
-  // ---------- Find a what3words address ----------
-  const w3wBox = $('#w3w-find');
-  if (w3wBox) {
-    const input = $('#w3w');
-    const list = $('#w3w-results');
-    const status = $('#w3w-status');
-    let timer;
-    let ticket = 0;
-    const clean = (v) => v.trim().toLowerCase().replace(/^(https?:\/\/)?(w3w\.co\/|what3words\.com\/)/, '').replace(/^\/+/, '').replace(/[\s,]+/g, '.');
-    const lookup = async () => {
-      const words = clean(input.value);
-      const mine = ++ticket;
-      list.innerHTML = '';
-      if (!/^[^.]+\.[^.]+\.[^.]+$/.test(words)) {
-        status.textContent = words ? 'Type all three words, separated by dots.' : '';
-        return;
-      }
-      if (!navigator.onLine) {
-        status.textContent = 'Needs signal. You can also open the what3words app, which works offline.';
-        return;
-      }
-      status.textContent = 'Looking up…';
-      try {
-        // Only the typed words and the country are sent; never the phone's position
-        const url = `https://api.what3words.com/v3/autosuggest?input=${encodeURIComponent(words)}&clip-to-country=AU&n-results=3&key=${encodeURIComponent(w3wBox.dataset.key)}`;
-        const data = await (await fetch(url)).json();
-        if (mine !== ticket) return;
-        const found = data.suggestions || [];
-        if (data.error) status.textContent = 'The what3words lookup is not available right now.';
-        else status.textContent = found.length ? 'Tap an address to open it on the what3words map.' : 'No matching what3words address in Australia.';
-        list.innerHTML = found
-          .map((f) => `<li><a href="https://w3w.co/${escapeHtml(f.words)}" target="_blank" rel="noopener noreferrer"><b>///${escapeHtml(f.words)}</b><small>Near ${escapeHtml(f.nearestPlace || '')}</small></a></li>`)
-          .join('');
-      } catch {
-        if (mine === ticket) status.textContent = 'Could not reach what3words. Check your signal and try again.';
-      }
-    };
-    input.addEventListener('input', () => {
-      // The /// is already shown in front of the box
-      if (/^\s*\/+/.test(input.value)) input.value = input.value.replace(/^\s*\/+/, '');
-      clearTimeout(timer);
-      timer = setTimeout(lookup, 350);
-    });
-    $('#w3w-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      clearTimeout(timer);
-      lookup();
-    });
-  }
-
   // ---------- Filter (section) ----------
   const filter = $('#filter');
   if (filter) {

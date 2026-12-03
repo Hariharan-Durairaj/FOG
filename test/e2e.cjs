@@ -258,7 +258,7 @@ const saved = (page) => page.waitForFunction(() => /now works without/.test(docu
     await page.goto(base + 'key-contacts/');
     check((await page.locator('.contact-list a[href="tel:0882183002"]').count()) > 0, `${name}: Contacts page has the key contacts`);
     await page.goto(base + 'my-location/');
-    check((await page.locator('#locate').isVisible()) && (await page.locator('#w3w').count()) === 0, `${name}: Location page works without a what3words key (lookup hidden)`);
+    check((await page.locator('#locate').isVisible()) && (await page.locator('#pos-card[data-key]').count()) === 0, `${name}: Location page works without a what3words key`);
 
     // Section filter
     await page.goto(base + 'first-aid/');
