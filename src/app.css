@@ -349,6 +349,10 @@ body { padding-bottom: calc(65px + env(safe-area-inset-bottom)); } /* bottom bar
 .big-btn svg { width: 26px; height: 26px; }
 .big-btn:disabled { opacity: .75; }
 .loc-coords { margin-top: 14px !important; font-size: 1.6rem; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.loc-w3w { margin-top: 14px !important; font-size: 1.5rem; font-weight: 800; overflow-wrap: anywhere; }
+.loc-w3w span { color: #e11f26; margin-right: 2px; }
+.loc-w3w small { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); }
+.loc-w3w + .meta:empty { display: none; }
 .loc-error { padding: 10px 12px; background: #fdecea; color: #8a1c13; font-weight: 600; }
 .loc-actions, .app-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .line-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 2px solid var(--text); background: var(--card); color: var(--text); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }

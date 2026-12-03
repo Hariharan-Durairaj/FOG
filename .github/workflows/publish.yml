@@ -144,6 +144,7 @@ jobs:
         if: steps.decide.outputs.publish == 'true'
         env:
           FOG_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          FOG_W3W_KEY: ${{ secrets.FOG_W3W_KEY }}
         run: |
           npm run build
           node -e "const r=require('./dist/build-report.json'); console.log(r.sections+' sections, '+r.documents+' documents'); for (const w of r.warnings) console.log('::warning::'+w.file+': '+w.message)"

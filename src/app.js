@@ -489,7 +489,50 @@
     const error = $('#loc-error');
     const share = $('#loc-share');
     const map = $('#loc-map');
+    const w3wLine = $('#loc-w3w');
+    const w3wStatus = $('#loc-w3w-status');
+    const w3wKey = $('#pos-card')?.dataset.key || '';
     let text = '';
+    let coordText = '';
+    let words = '';
+    let fix = 0;
+    const setText = () => {
+      text = words ? `///${words} (${coordText})` : coordText;
+    };
+    // Turn the position into a what3words address. Needs signal; the key's plan must
+    // include convert-to-3wa.
+    const toWords = async (lat, lon, mine) => {
+      w3wLine.hidden = true;
+      words = '';
+      setText();
+      if (!navigator.onLine) {
+        w3wStatus.textContent = 'No signal: the what3words address will appear when you are back online. The coordinates below work too.';
+        return;
+      }
+      if (!w3wKey) {
+        w3wStatus.textContent = '';
+        return;
+      }
+      w3wStatus.textContent = 'Getting the what3words address…';
+      try {
+        const url = `https://api.what3words.com/v3/convert-to-3wa?coordinates=${lat},${lon}&language=en&key=${encodeURIComponent(w3wKey)}`;
+        const data = await (await fetch(url)).json();
+        if (mine !== fix) return;
+        if (!data.words) throw new Error(data.error?.code || 'no words');
+        words = data.words;
+        $('#loc-words').textContent = words;
+        $('#loc-near').textContent = data.nearestPlace ? `Near ${data.nearestPlace}` : '';
+        w3wLine.hidden = false;
+        w3wStatus.textContent = '';
+        setText();
+      } catch {
+        if (mine === fix) w3wStatus.textContent = 'The what3words address is not available right now. Use the coordinates below.';
+      }
+    };
+    let last = null;
+    window.addEventListener('online', () => {
+      if (last && !words) toWords(last.lat, last.lon, fix);
+    });
     const fail = (message) => {
       error.textContent = message;
       error.hidden = false;
@@ -505,8 +548,10 @@
         (pos) => {
           const lat = pos.coords.latitude.toFixed(5);
           const lon = pos.coords.longitude.toFixed(5);
-          text = `${lat}, ${lon}`;
-          coords.textContent = text;
+          coordText = `${lat}, ${lon}`;
+          coords.textContent = coordText;
+          last = { lat, lon };
+          toWords(lat, lon, ++fix);
           const time = new Date(pos.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           acc.textContent = `Accurate to about ${Math.round(pos.coords.accuracy)} m · ${time}`;
           map.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;

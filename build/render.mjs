@@ -367,11 +367,13 @@ export function locationPage({ w3wKey }) {
     tab: 'w3w',
     showFooter: false,
     main: () => `<div class="wrap narrow"><h1>what3words</h1>
-<section class="loc-card" aria-labelledby="pos-title">
+<section class="loc-card" aria-labelledby="pos-title" id="pos-card"${w3wKey ? ` data-key="${esc(w3wKey)}"` : ''}>
 <h2 id="pos-title">My position</h2>
-<p class="meta">From the phone's GPS. Works without signal.</p>
+<p class="meta">From the phone's GPS. The coordinates work without signal; the what3words address needs signal.</p>
 <button class="big-btn" id="locate" type="button">${ui.location}<span>Show my location</span></button>
 <div id="loc-result" hidden>
+<p class="loc-w3w" id="loc-w3w" hidden><span aria-hidden="true">///</span><b id="loc-words"></b><small id="loc-near"></small></p>
+<p class="meta" id="loc-w3w-status" aria-live="polite"></p>
 <p class="loc-coords" id="loc-coords"></p>
 <p class="meta" id="loc-acc"></p>
 <div class="loc-actions"><button type="button" class="line-btn" id="loc-copy">Copy</button><button type="button" class="line-btn" id="loc-share" hidden>Share</button><a class="line-btn" id="loc-map" target="_blank" rel="noopener noreferrer">Open in Maps</a></div>
