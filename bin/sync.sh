@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the content folder from OneDrive and rebuilds the site if anything changed.
-# Settings (all optional) are read from the environment, normally /etc/fog/fog.env:
+# Settings (all optional) are read from the environment:
 #   FOG_RCLONE_CONF  rclone config holding the [onedrive] remote (must stay writable)
 #   FOG_DATA         folder for the content copy, the built site and state
 #   FOG_REMOTE       rclone remote name (default: onedrive)
