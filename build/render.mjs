@@ -369,20 +369,18 @@ export function locationPage({ w3wKey }) {
     main: () => `<div class="wrap narrow"><h1>what3words</h1>
 <section class="loc-card" aria-labelledby="pos-title" id="pos-card"${w3wKey ? ` data-key="${esc(w3wKey)}"` : ''}>
 <h2 id="pos-title">My position</h2>
-<p class="meta">From the phone's GPS. The coordinates work without signal; the what3words address needs signal.</p>
-<button class="big-btn" id="locate" type="button">${ui.location}<span>Show my location</span></button>
 <div id="loc-result" hidden>
-<p class="loc-w3w" id="loc-w3w" hidden><span aria-hidden="true">///</span><b id="loc-words"></b><small id="loc-near"></small></p>
+<p class="loc-w3w" id="loc-w3w" hidden><span aria-hidden="true">///</span><b id="loc-words"></b></p>
 <p class="meta" id="loc-w3w-status" aria-live="polite"></p>
 <p class="loc-coords" id="loc-coords"></p>
 <p class="meta" id="loc-acc"></p>
-<div class="loc-actions"><button type="button" class="line-btn" id="loc-copy">Copy</button><button type="button" class="line-btn" id="loc-share" hidden>Share</button><a class="line-btn" id="loc-map" target="_blank" rel="noopener noreferrer">Open in Maps</a></div>
 </div>
 <p class="loc-error" id="loc-error" role="alert" hidden></p>
+<div class="loc-actions"><button class="big-btn" id="locate" type="button">${ui.location}<span>Show my location</span></button><button type="button" class="line-btn" id="loc-copy" hidden>Copy</button></div>
 </section>
 ${w3wKey ? `<section class="loc-card" aria-labelledby="w3w-find-title" id="w3w-find" data-key="${esc(w3wKey)}">
 <h2 id="w3w-find-title">Find a what3words address</h2>
-<p>Type the three words you were given, for example from a job or a caller. Needs signal.</p>
+<p class="meta">Type the three words you were given. Needs signal.</p>
 <form class="w3w-form" id="w3w-form" autocomplete="off"><label class="sr" for="w3w">what3words address</label><span class="w3w-prefix" aria-hidden="true">///</span><input id="w3w" type="text" inputmode="text" placeholder="word.word.word" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
 <p class="meta" id="w3w-status" aria-live="polite"></p>
 <ul class="w3w-results" id="w3w-results"></ul>

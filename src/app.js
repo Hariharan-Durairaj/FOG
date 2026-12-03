@@ -487,8 +487,6 @@
     const coords = $('#loc-coords');
     const acc = $('#loc-acc');
     const error = $('#loc-error');
-    const share = $('#loc-share');
-    const map = $('#loc-map');
     const w3wLine = $('#loc-w3w');
     const w3wStatus = $('#loc-w3w-status');
     const w3wKey = $('#pos-card')?.dataset.key || '';
@@ -506,7 +504,7 @@
       words = '';
       setText();
       if (!navigator.onLine) {
-        w3wStatus.textContent = 'No signal: the what3words address will appear when you are back online. The coordinates below work too.';
+        w3wStatus.textContent = 'No signal. The three words will appear when you are back online; the GPS coordinates below work now.';
         return;
       }
       if (!w3wKey) {
@@ -521,7 +519,6 @@
         if (!data.words) throw new Error(data.error?.code || 'no words');
         words = data.words;
         $('#loc-words').textContent = words;
-        $('#loc-near').textContent = data.nearestPlace ? `Near ${data.nearestPlace}` : '';
         w3wLine.hidden = false;
         w3wStatus.textContent = '';
         setText();
@@ -554,8 +551,7 @@
           toWords(lat, lon, ++fix);
           const time = new Date(pos.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           acc.textContent = `Accurate to about ${Math.round(pos.coords.accuracy)} m · ${time}`;
-          map.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
-          share.hidden = !navigator.share;
+          $('#loc-copy').hidden = false;
           result.hidden = false;
           locate.disabled = false;
           $('span', locate).textContent = 'Update my location';
@@ -576,7 +572,8 @@
         toast(text, { keep: false });
       }
     });
-    share.addEventListener('click', () => navigator.share?.({ title: 'My location', text: `My location: ${text}` }).catch(() => {}));
+    // Opening the page (the what3words tab) finds the position straight away
+    locate.click();
   }
 
   // ---------- Find a what3words address ----------
