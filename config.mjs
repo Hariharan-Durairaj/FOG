@@ -1,11 +1,11 @@
 // All site settings live here.
-export default {
+const config = {
   siteName: 'SASES FOG',
   shortName: 'FOG', // name under the app icon on the home screen (keep it short)
   headerName: 'Field Operations Guide', // shown next to the SES logo in the header
   description: 'SASES Field Operations Guide',
 
-  // OneDrive folder that holds the content (used by bin/sync.sh).
+  // OneDrive folder that holds the content (used by bin/sync.sh and the Publish workflow).
   oneDriveFolder: 'FOG',
 
   timeZone: 'Australia/Adelaide',
@@ -65,3 +65,17 @@ export default {
 
   colours: { theme: '#1e3d78', background: '#f4f6fa' }, // SES Navy (brand guide: #1E3D78) and the page background
 };
+
+// Local UI checks without OneDrive: `npm run content` writes dummy content (fake phone numbers)
+// to content/, and `npm run build:demo` builds it with these dummy names (FOG_DEMO=1).
+// The Publish workflow never sets FOG_DEMO, so the live site keeps the settings above.
+if (process.env.FOG_DEMO) {
+  Object.assign(config, {
+    siteName: 'Demo FOG',
+    headerName: 'Field Guide',
+    description: 'Demo Field Operations Guide',
+    feedbackEmail: 'feedback@example.org',
+  });
+}
+
+export default config;

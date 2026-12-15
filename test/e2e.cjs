@@ -231,8 +231,8 @@ const saved = (page) => page.waitForFunction(() => /now works without/.test(docu
     let quickBad = [];
     for (const [, href] of homeState.quick) if ((await page.goto(base + href)).status() !== 200) quickBad.push(href);
     check(quickBad.length === 0, `${name}: quick access links open offline`, quickBad.join(' '));
-    check(['tel:000', 'tel:132500', 'tel:0882183002'].every((t) => homeState.tel.includes(t)), `${name}: key contacts dial correctly (08 added to local numbers)`, homeState.tel.join(' '));
-    check(homeState.tel.includes('mailto:ses.srdo@eso.sa.gov.au') && !homeState.tel.includes('mailto:'), `${name}: key contacts with an email address get an email button`);
+    check(['tel:000', 'tel:1300975707', 'tel:0855501002'].every((t) => homeState.tel.includes(t)), `${name}: key contacts dial correctly (08 added to local numbers)`, homeState.tel.join(' '));
+    check(homeState.tel.includes('mailto:south.duty@example.org') && !homeState.tel.includes('mailto:'), `${name}: key contacts with an email address get an email button`);
     check(!homeState.tiles.includes('Home page'), `${name}: no "Home page" section on the home screen`);
 
     // Web shortcuts
@@ -256,7 +256,7 @@ const saved = (page) => page.waitForFunction(() => /now works without/.test(docu
     await page.fill('#filter', 'first');
     check((await page.locator('.section-list > li:visible').count()) >= 1 && (await page.locator('.section-list > li:visible').count()) < listed, `${name}: the Sections page can be filtered`);
     await page.goto(base + 'key-contacts/');
-    check((await page.locator('.contact-list a[href="tel:0882183002"]').count()) > 0, `${name}: Contacts page has the key contacts`);
+    check((await page.locator('.contact-list a[href="tel:0855501002"]').count()) > 0, `${name}: Contacts page has the key contacts`);
     await page.goto(base + 'my-location/');
     check((await page.locator('#locate').isVisible()) && (await page.locator('#pos-card[data-key]').count()) === 0, `${name}: Location page works without a what3words key`);
 

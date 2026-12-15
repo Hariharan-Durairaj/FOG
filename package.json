@@ -5,7 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "content": "node demo/make-sample.mjs content && node demo/make-home-page.mjs 'content/Home page'",
     "build": "node build/build.mjs content dist",
+    "build:demo": "FOG_DEMO=1 node build/build.mjs content dist",
     "serve": "node server/serve.mjs dist 8043",
     "test": "node test/e2e.cjs"
   },
@@ -20,5 +22,9 @@
     "minisearch": "^7.2.0",
     "pdfjs-dist": "5.5.207",
     "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@tabler/icons": "^3.55.0",
+    "docx": "^9.16.2"
   }
 }
