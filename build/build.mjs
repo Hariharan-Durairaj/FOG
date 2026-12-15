@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import config from '../config.mjs';
 import { scan, sectionsOf, trail, iconOf } from './scan.mjs';
 import { convertDocx, saveImage } from './docx.mjs';
+import { convertTool } from './tool.mjs';
 import { convertPdf } from './pdf.mjs';
 import { convertLink } from './link.mjs';
 import { buildHome } from './home.mjs';
@@ -83,7 +84,9 @@ for (const section of sections) {
 const converted = new Map();
 await inBatches(docs, 4, async (doc) => {
   try {
-    const result = doc.link
+    const result = doc.tool
+      ? await convertTool(doc.file, { title: doc.title })
+      : doc.link
       ? await convertLink(doc, { outDir: workDir, mediaDir })
       : doc.pdf
         ? await convertPdf(doc.file, { outDir: workDir, mediaDir, title: doc.title })

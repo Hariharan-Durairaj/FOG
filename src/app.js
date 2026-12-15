@@ -126,6 +126,42 @@
     installBtn.addEventListener('click', openInstall);
   }
 
+  // ---------- Interactive tools: sandboxed frames that follow the guide's settings ----------
+  // Messages are described in build/tool.mjs. The frame's origin is opaque, hence '*'; only settings are sent.
+  const toolFrames = [...document.querySelectorAll('iframe.tool-frame')];
+  const tellTools = () => {
+    const d = document.documentElement;
+    const message = { type: 'fog:settings', theme: d.dataset.theme === 'dark' ? 'dark' : 'light', textSize: d.dataset.textSize || 'normal' };
+    for (const frame of toolFrames) frame.contentWindow?.postMessage(message, '*');
+  };
+  if (toolFrames.length) {
+    const show = (frame) => frame.classList.add('shown');
+    window.addEventListener('message', (event) => {
+      const frame = toolFrames.find((f) => f.contentWindow === event.source);
+      const data = event.data;
+      if (!frame || !data || typeof data !== 'object') return;
+      if (data.type === 'fog:tool-height') {
+        const height = Number(data.height);
+        if (Number.isFinite(height) && height > 0) {
+          frame.style.height = `${Math.min(Math.max(Math.ceil(height), 80), 30000)}px`;
+          frame.classList.add('sized');
+        }
+      } else if (data.type === 'fog:tool-ready') {
+        tellTools();
+        // Shown a moment later, once the tool has taken the guide's theme (no flash of the phone's theme)
+        setTimeout(() => show(frame), 80);
+      }
+    });
+    // Tools that do not send messages are shown when loaded, in a frame of fixed height that scrolls
+    for (const frame of toolFrames) {
+      frame.addEventListener('load', () => {
+        tellTools();
+        setTimeout(() => show(frame), 400);
+      });
+      setTimeout(() => show(frame), 1500);
+    }
+  }
+
   // ---------- Theme: light unless the user picks Dark or Match phone in the menu ----------
   const THEME = 'fog-theme';
   const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -143,6 +179,7 @@
     else delete document.documentElement.dataset.theme;
     // Phone browser bar follows the header navy (darker in dark mode)
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ink').trim());
+    tellTools();
   };
   darkQuery.addEventListener?.('change', applyTheme);
   applyTheme();
@@ -160,6 +197,7 @@
     const size = sizeChoice();
     if (size === 'large' || size === 'larger') document.documentElement.dataset.textSize = size;
     else delete document.documentElement.dataset.textSize;
+    tellTools();
   };
   applySize();
 

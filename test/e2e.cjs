@@ -90,8 +90,36 @@ const saved = (page) => page.waitForFunction(() => /now works without/.test(docu
   fs.writeFileSync(path.join(deep, '05 Website link.url'), shortcut(`http://127.0.0.1:${LINK_PORT}/page.html`));
   fs.writeFileSync(path.join(deep, '06 Broken link.url'), shortcut(`http://127.0.0.1:${LINK_PORT}/missing.pdf`));
 
+  // Interactive tools (.html): one that talks to the page, one that does not, a "Save as web page" folder, a broken one
+  {
+    const toolDir = path.join(content, '07 Storm & Water Damage/10 Sandbag tool');
+    fs.mkdirSync(toolDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(toolDir, 'Sandbag tool.html'),
+      `<!doctype html><html><head><title>Tool</title></head><body><div id="t" style="height:900px">TOOLCHECKWORD <span id="s">none</span> <span id="ls"></span></div><script>
+try { localStorage.setItem('x', '1'); document.getElementById('ls').textContent = 'storage'; } catch (e) { document.getElementById('ls').textContent = 'no-storage'; }
+try { parent.document.title; document.getElementById('ls').textContent += ' parent'; } catch (e) {}
+addEventListener('message', function (e) { if (e.data && e.data.type === 'fog:settings') document.getElementById('s').textContent = e.data.theme + '/' + e.data.textSize; });
+parent.postMessage({ type: 'fog:tool-height', height: 900 }, '*'); parent.postMessage({ type: 'fog:tool-ready' }, '*');
+</script></body></html>`,
+    );
+    const other = path.join(content, '27 Deep ∕ Nested꞉ a very long section name to check wrapping');
+    fs.writeFileSync(path.join(other, 'Saved page.htm'), '<!doctype html><title>x</title><p>Saved page text');
+    fs.mkdirSync(path.join(other, 'Saved page_files'));
+    fs.writeFileSync(path.join(other, 'Saved page_files/image001.png'), 'x');
+    fs.writeFileSync(path.join(deep, '07 Broken tool.html'), 'just text, not a page');
+  }
+
   const report = build();
   linkServer.kill();
+  {
+    const page = fs.readFileSync(path.join(dist, 'storm-and-water-damage/sandbag-tool/index.html'), 'utf8');
+    const sandbox = (page.match(/<iframe class="tool-frame"[^>]*sandbox="([^"]*)"/) || [])[1] || '';
+    check(/allow-scripts/.test(sandbox) && !/allow-same-origin|allow-top-navigation/.test(sandbox) && /srcdoc="/.test(page), 'a tool is placed in its page in a sandboxed frame', sandbox);
+    check(fs.readFileSync(path.join(dist, 'search.json'), 'utf8').includes('TOOLCHECKWORD'), 'search includes the text of a tool');
+    const top = fs.readdirSync(path.join(dist, 'deep-nested-a-very-long-section-name-to-check-wrapping'));
+    check(top.includes('saved-page') && !top.some((f) => /files/.test(f)), 'the folder saved next to a web page is not a section', top.join(' '));
+  }
   {
     const files = Object.keys(JSON.parse(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8').match(/const FILES = (\{.*?\});/s)[1]));
     check(!files.some((f) => f.startsWith('home-page/')), 'the Home page folder is not published as a section');
@@ -359,6 +387,24 @@ const saved = (page) => page.waitForFunction(() => /now works without/.test(docu
     check(r.status() === 404 && /Page not found/.test(await page.content()), 'unknown address shows "Page not found" online');
     check(await page.locator('#home').isVisible(), 'the page has a link home');
     await context.close();
+  }
+
+  // ----- Interactive tool: grows to fit, follows the guide's theme, has no access to the guide -----
+  {
+    const tctx = await browser.newContext({ ...devices['Pixel 7'], colorScheme: 'dark' });
+    const tpage = await tctx.newPage();
+    await tpage.addInitScript(() => localStorage.setItem('fog-text-size', 'large'));
+    await tpage.goto(base + 'storm-and-water-damage/sandbag-tool/');
+    const frame = tpage.frameLocator('.tool-frame');
+    await tpage.waitForFunction(() => document.querySelector('.tool-frame').classList.contains('shown'));
+    const state = await tpage.evaluate(() => document.querySelector('.tool-frame').getBoundingClientRect().height);
+    const told = await frame.locator('#s').textContent();
+    check(Math.round(state) === 900 && told === 'light/large', 'tool: frame fits the tool and the tool gets the guide\'s theme and text size', `${state} ${told}`);
+    check((await frame.locator('#ls').textContent()) === 'no-storage', 'tool: no access to the guide\'s storage or page');
+    await tpage.evaluate(() => { const r = document.querySelector('input[name="theme"][value="dark"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); });
+    await tpage.waitForTimeout(200);
+    check((await frame.locator('#s').textContent()) === 'dark/large', 'tool: a theme change in the menu reaches the tool');
+    await tctx.close();
   }
 
   // ----- Install -----

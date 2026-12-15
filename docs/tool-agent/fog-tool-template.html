@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3d78">
+<title>Example Calculator</title>
+<!--
+  FOG interactive tool template.
+  Change ONLY the block marked "TOOL SETTINGS" near the end (and the <title> above).
+  Everything else (colours, dark mode, text size, frame height, layout) makes the tool fit the FOG guide.
+-->
+<script>
+/* Theme and text size before first paint. Inside the guide the guide sends them by message. */
+(function () {
+  var d = document.documentElement, theme = null, size = null;
+  try { theme = localStorage.getItem('fog-theme'); size = localStorage.getItem('fog-text-size'); } catch (e) {}
+  if (theme !== 'dark' && theme !== 'light') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.dataset.theme = theme;
+  if (size === 'large' || size === 'larger') d.dataset.textSize = size;
+  if (window.parent !== window) d.classList.add('is-embedded');
+})();
+</script>
+<style>
+/* FOG colours: SES Navy #1E3D78, SES Orange #FF6600, square corners. Do not change. */
+:root {
+  --ink: #1e3d78; --ink-deep: #16305f; --text: #1e3d78; --muted: #566079;
+  --bg: #f4f6fa; --card: #fff; --press: #e9eef6; --line: #dde2eb; --line-strong: #7d859a;
+  --accent: #ff6600; --accent-soft: #fff0e5; --focus: #d95700;
+  --ok: #17703a; --ok-soft: #e6f4ec; --warn: #a33a00;
+  --off: #b8c1d4; --off-text: #fff; --pressed-line: var(--ink); --tap: 56px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: #152b54; --ink-deep: #0f1f3d; --text: #e8e9eb; --muted: #a3a6ac;
+  --bg: #111213; --card: #1c1d20; --press: #2b2d31; --line: #313338; --line-strong: #7b7f87;
+  --accent: #d95700; --accent-soft: #2e2721; --focus: #ff7a1a;
+  --ok: #7fd6a0; --ok-soft: #16281e; --warn: #ffb27a;
+  --off: #2b2d31; --off-text: #6b6f77; --pressed-line: #8a9cc4;
+  color-scheme: dark;
+}
+:root[data-text-size="large"] { font-size: 112.5%; }
+:root[data-text-size="larger"] { font-size: 125%; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font: 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+.is-embedded body { background: transparent; }
+button, input, select { font: inherit; color: inherit; }
+button { touch-action: manipulation; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+#tool { padding-bottom: 24px; }
+.is-embedded #tool { padding-bottom: 4px; }
+.hdr { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 14px; border-bottom: 4px solid var(--accent); }
+.hdr h1 { margin: 0 auto; max-width: 1100px; font-size: 1.3rem; line-height: 1.2; }
+.is-embedded .hdr { display: none; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.is-embedded .wrap { padding: 0; }
+.stack { display: grid; gap: 12px; align-content: start; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+.section-title { margin: 6px 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.reset { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-weight: 700; font-size: .9rem; }
+.reset.armed { background: var(--accent-soft); border-color: var(--accent); color: var(--warn); }
+
+.field { background: var(--card); border: 1px solid var(--line); padding: 16px; }
+.field label, .field .label { display: block; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+.hint { display: block; font-weight: 400; color: var(--muted); font-size: .875rem; margin-top: 3px; }
+.stepper { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); gap: 8px; }
+.step { height: var(--tap); width: var(--tap); border: 0; background: var(--ink); color: #fff; font-size: 1.9rem; font-weight: 700; line-height: 1; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
+.step:active { background: var(--ink-deep); }
+.step:disabled { background: var(--off); color: var(--off-text); cursor: not-allowed; }
+.valbox { position: relative; display: flex; align-items: center; border: 1px solid var(--line-strong); background: var(--card); min-height: var(--tap); }
+.valbox:focus-within { border-color: var(--focus); box-shadow: inset 0 0 0 2px var(--focus); }
+.valbox input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; text-align: center; font-size: 1.6rem; font-weight: 700; padding: 6px 64px 6px 8px; font-variant-numeric: tabular-nums; }
+.valbox .unit { position: absolute; right: 12px; font-size: .85rem; color: var(--muted); pointer-events: none; }
+.valbox:has(input[aria-invalid="true"]) { border-color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn); }
+.chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.chip { min-height: 48px; min-width: 0; padding: 0 4px; border: 1px solid var(--line-strong); background: var(--card); font-weight: 700; font-size: .95rem; color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--pressed-line); color: #fff; }
+.err { color: var(--warn); font-size: .85rem; font-weight: 700; margin-top: 6px; }
+.err:empty { display: none; }
+.seg { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; border: 1px solid var(--line-strong); }
+.seg button { min-height: 52px; border: 0; background: var(--card); font-weight: 700; color: var(--muted); font-size: .98rem; padding: 0 6px; }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.total { background: var(--ink); color: #fff; padding: 16px; border-bottom: 4px solid var(--accent); }
+.total .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.total .v { font-size: 2rem; font-weight: 700; margin-top: 6px; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.total .u { font-size: .9rem; opacity: .85; margin-top: 2px; }
+.panel { background: var(--card); border: 1px solid var(--line); padding: 16px; display: grid; gap: 14px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.row .lbl { color: var(--muted); font-size: .95rem; }
+.row .num { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.row .num small { font-size: .85rem; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.sub { font-size: .82rem; color: var(--muted); text-align: right; margin-top: -10px; }
+.status { padding: 12px 14px; font-weight: 700; font-size: .95rem; }
+.status.ok { background: var(--ok-soft); color: var(--ok); border-left: 5px solid var(--ok); }
+.status.warn { background: var(--accent-soft); color: var(--warn); border-left: 5px solid var(--accent); }
+details { background: var(--card); border: 1px solid var(--line); }
+summary { min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.5rem; line-height: 1; }
+details[open] summary::after { content: "\2212"; }
+details .body { padding: 0 16px 16px; font-size: .92rem; line-height: 1.5; }
+details ul { margin: 0; padding-left: 18px; }
+details li { margin-bottom: 6px; }
+.note { font-size: .85rem; color: var(--muted); line-height: 1.45; margin: 0; }
+@media (min-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; }
+  .results { position: sticky; top: 16px; align-self: start; }
+  .is-embedded .results { position: static; }
+}
+@media (max-width: 359px) { .chips { gap: 6px; } .field { padding: 14px 12px; } }
+</style>
+</head>
+<body>
+<div id="tool">
+  <header class="hdr"><h1 id="tool-title"></h1></header>
+  <main class="wrap">
+    <section class="stack" aria-labelledby="in-title">
+      <div class="section-head">
+        <h2 class="section-title" id="in-title"></h2>
+        <button type="button" class="reset" id="reset">Reset</button>
+      </div>
+      <div class="stack" id="inputs"></div>
+    </section>
+    <section class="stack results" id="results" aria-labelledby="out-title">
+      <div class="section-head"><h2 class="section-title" id="out-title">Results</h2></div>
+      <div class="totals" id="totals" aria-live="polite"></div>
+      <div class="panel" id="details" aria-live="polite"></div>
+      <details id="method"><summary>How this is calculated</summary><div class="body"><ul id="method-list"></ul></div></details>
+      <p class="note" id="note"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ===================== TOOL SETTINGS: change only this block ===================== */
+var TOOL = {
+  title: 'Example Calculator',
+  inputsTitle: 'Inputs',
+
+  // Number inputs, top to bottom. "group" starts a new heading above the field.
+  // step = amount per tap of - / +, dp = decimal places allowed (0 = whole numbers), chips = quick-pick values (up to 5).
+  numbers: [
+    { key: 'length', label: 'Length', hint: 'In metres', unit: 'm', step: 1, min: 0, max: 1000, dp: 1, value: 10, chips: [5, 10, 20, 50, 100] },
+    { key: 'width', label: 'Width', hint: 'In metres', unit: 'm', step: 1, min: 0, max: 1000, dp: 1, value: 4, chips: [2, 4, 6, 8, 10] },
+    { group: 'People', key: 'people', label: 'People available', unit: 'people', step: 1, min: 0, max: 500, dp: 0, value: 4, chips: [2, 4, 6, 8, 10] }
+  ],
+
+  // Choices shown as a row of buttons (optional; use [] for none).
+  choices: [
+    { key: 'surface', label: 'Surface', value: 'flat', options: [{ value: 'flat', label: 'Flat' }, { value: 'pitched', label: 'Pitched' }] }
+  ],
+
+  // The calculation. v holds every input by key (numbers are numbers, choices are their value text).
+  // Return what to show:
+  //   totals: big navy boxes (1 to 3), rows: label / number lines, status: one green (ok) or orange (warn) message.
+  calculate: function (v) {
+    var factor = v.surface === 'pitched' ? 1.2 : 1;
+    var area = v.length * v.width * factor;
+    var perPerson = v.people > 0 ? area / v.people : Infinity;
+    return {
+      totals: [
+        { label: 'Area', value: fmt(area, 1), unit: 'square metres' }
+      ],
+      rows: [
+        { label: 'Area per person', value: isFinite(perPerson) ? fmt(perPerson, 1) : '–', unit: 'm²' }
+      ],
+      status: v.people > 0
+        ? { kind: 'ok', text: 'Shared between ' + fmt(v.people, 0) + ' people.' }
+        : { kind: 'warn', text: 'Enter the number of people available.' }
+    };
+  },
+
+  // Shown under "How this is calculated", one line each.
+  method: [
+    'Area = length × width (× 1.2 for a pitched surface)',
+    'Area per person = area ÷ people available'
+  ],
+  note: 'Planning guide only. Apply local knowledge and a safety margin.'
+};
+/* ===================== END OF TOOL SETTINGS ===================== */
+
+/* Number format helper for TOOL.calculate: fmt(1234.5, 1) = "1,234.5" */
+function fmt(n, dp) { return isFinite(n) ? new Intl.NumberFormat('en-AU', { maximumFractionDigits: dp || 0 }).format(n) : '–'; }
+
+(function () {
+  'use strict';
+  var html = document.documentElement, embedded = window.parent !== window;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var round = function (v, dp) { var p = Math.pow(10, dp); return Math.round(v * p) / p; };
+  var clamp = function (v, f) { return Math.min(f.max, Math.max(f.min, v)); };
+  var state = {};
+
+  // ---------- Settings from the guide; frame height to the guide ----------
+  var lastH = 0, queued = false;
+  function postHeight() {
+    if (!embedded || queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      var h = Math.ceil($('tool').getBoundingClientRect().height);
+      if (h && h !== lastH) { lastH = h; parent.postMessage({ type: 'fog:tool-height', height: h }, '*'); }
+    });
+  }
+  function applySettings(theme, size) {
+    if (theme === 'dark' || theme === 'light') html.dataset.theme = theme;
+    if (size === 'large' || size === 'larger') html.dataset.textSize = size; else delete html.dataset.textSize;
+    postHeight();
+  }
+  if (embedded) {
+    window.addEventListener('message', function (e) {
+      if (e.source === parent && e.data && e.data.type === 'fog:settings') applySettings(e.data.theme, e.data.textSize);
+    });
+    if (window.ResizeObserver) new ResizeObserver(postHeight).observe($('tool'));
+    window.addEventListener('resize', postHeight);
+    $('method').addEventListener('toggle', postHeight);
+  }
+
+  // ---------- Inputs ----------
+  document.title = TOOL.title;
+  $('tool-title').textContent = TOOL.title;
+  $('in-title').textContent = TOOL.inputsTitle || 'Inputs';
+  var box = $('inputs');
+  TOOL.numbers.forEach(function (f) {
+    state[f.key] = f.value;
+    if (f.group) box.insertAdjacentHTML('beforeend', '<h2 class="section-title">' + esc(f.group) + '</h2>');
+    var id = 'in-' + f.key;
+    box.insertAdjacentHTML('beforeend',
+      '<div class="field" data-key="' + f.key + '">' +
+      '<label for="' + id + '">' + esc(f.label) + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</label>' +
+      '<div class="stepper"><button type="button" class="step" data-dir="-1" aria-label="Decrease ' + esc(f.label) + '">&minus;</button>' +
+      '<div class="valbox"><input id="' + id + '" type="text" inputmode="' + (f.dp ? 'decimal' : 'numeric') + '" autocomplete="off" aria-describedby="err-' + f.key + '">' +
+      (f.unit ? '<span class="unit">' + esc(f.unit) + '</span>' : '') + '</div>' +
+      '<button type="button" class="step" data-dir="1" aria-label="Increase ' + esc(f.label) + '">+</button></div>' +
+      '<div class="err" id="err-' + f.key + '" aria-live="polite"></div>' +
+      (f.chips && f.chips.length ? '<div class="chips">' + f.chips.slice(0, 5).map(function (c) { return '<button type="button" class="chip" data-v="' + c + '" aria-pressed="false">' + fmt(c, 3) + '</button>'; }).join('') + '</div>' : '') +
+      '</div>');
+    var el = box.lastElementChild, input = el.querySelector('input'), err = el.querySelector('.err');
+    input.addEventListener('focus', function () { setTimeout(function () { input.select(); }, 0); });
+    input.addEventListener('input', function () {
+      var raw = input.value.trim().replace(/,/g, ''), v = Number(raw);
+      var ok = raw !== '' && isFinite(v) && v >= f.min && v <= f.max && (f.dp > 0 || Math.floor(v) === v);
+      err.textContent = ok ? '' : 'Enter ' + (f.dp ? 'a number' : 'a whole number') + ' from ' + fmt(f.min, 3) + ' to ' + fmt(f.max, 3) + '.';
+      input.setAttribute('aria-invalid', String(!ok));
+      if (ok) { state[f.key] = v; sync(f); compute(); }
+    });
+    input.addEventListener('blur', function () { show(f); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(f, state[f.key] + (e.key === 'ArrowUp' ? f.step : -f.step)); }
+      if (e.key === 'Enter') input.blur();
+    });
+    el.querySelectorAll('.step').forEach(function (b) {
+      b.addEventListener('click', function () { set(f, state[f.key] + f.step * Number(b.getAttribute('data-dir'))); });
+    });
+    el.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () { set(f, Number(b.getAttribute('data-v'))); });
+    });
+  });
+  (TOOL.choices || []).forEach(function (c) {
+    state[c.key] = c.value;
+    box.insertAdjacentHTML('beforeend',
+      '<div class="field" data-choice="' + c.key + '"><span class="label" id="lbl-' + c.key + '">' + esc(c.label) + '</span>' +
+      '<div class="seg" role="group" aria-labelledby="lbl-' + c.key + '">' +
+      c.options.map(function (o) { return '<button type="button" data-v="' + esc(o.value) + '" aria-pressed="' + (o.value === c.value) + '">' + esc(o.label) + '</button>'; }).join('') +
+      '</div></div>');
+    box.lastElementChild.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state[c.key] = b.getAttribute('data-v');
+        b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        compute();
+      });
+    });
+  });
+
+  function set(f, v) { state[f.key] = clamp(round(v, f.dp), f); show(f); compute(); }
+  function show(f) {
+    var input = $('in-' + f.key);
+    if (document.activeElement !== input) { input.value = String(state[f.key]); input.setAttribute('aria-invalid', 'false'); $('err-' + f.key).textContent = ''; }
+    sync(f);
+  }
+  function sync(f) {
+    var el = box.querySelector('[data-key="' + f.key + '"]');
+    el.querySelector('[data-dir="-1"]').disabled = state[f.key] <= f.min;
+    el.querySelector('[data-dir="1"]').disabled = state[f.key] >= f.max;
+    el.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-v')) === state[f.key])); });
+  }
+
+  // ---------- Results ----------
+  function compute() {
+    var r;
+    try { r = TOOL.calculate(Object.assign({}, state)) || {}; } catch (e) { r = { status: { kind: 'warn', text: 'These numbers cannot be calculated.' } }; }
+    $('totals').innerHTML = (r.totals || []).map(function (t) {
+      return '<div class="total"><div class="k">' + esc(t.label) + '</div><div class="v">' + esc(t.value) + '</div>' + (t.unit ? '<div class="u">' + esc(t.unit) + '</div>' : '') + '</div>';
+    }).join('');
+    var h = (r.rows || []).map(function (row) {
+      return '<div class="row"><span class="lbl">' + esc(row.label) + '</span><span class="num">' + esc(row.value) + (row.unit ? '<small>' + esc(row.unit) + '</small>' : '') + '</span></div>' +
+        (row.sub ? '<div class="sub">' + esc(row.sub) + '</div>' : '');
+    }).join('');
+    if (r.status) h += '<div class="status ' + (r.status.kind === 'warn' ? 'warn' : 'ok') + '">' + esc(r.status.text) + '</div>';
+    $('details').innerHTML = h;
+    $('details').hidden = !h;
+    postHeight();
+  }
+  $('method-list').innerHTML = (TOOL.method || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+  $('method').hidden = !(TOOL.method || []).length;
+  $('note').textContent = TOOL.note || '';
+
+  var reset = $('reset'), timer = null;
+  reset.addEventListener('click', function () {
+    if (!reset.classList.contains('armed')) {
+      reset.classList.add('armed'); reset.textContent = 'Tap again to reset';
+      timer = setTimeout(function () { reset.classList.remove('armed'); reset.textContent = 'Reset'; }, 3000);
+      return;
+    }
+    clearTimeout(timer); reset.classList.remove('armed'); reset.textContent = 'Reset';
+    TOOL.numbers.forEach(function (f) { state[f.key] = f.value; show(f); });
+    (TOOL.choices || []).forEach(function (c) {
+      state[c.key] = c.value;
+      box.querySelectorAll('[data-choice="' + c.key + '"] button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === c.value)); });
+    });
+    compute();
+  });
+
+  TOOL.numbers.forEach(show);
+  compute();
+  if (embedded) parent.postMessage({ type: 'fog:tool-ready' }, '*');
+})();
+</script>
+</body>
+</html>

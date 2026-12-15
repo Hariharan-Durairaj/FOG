@@ -437,11 +437,11 @@ ${converted.headings.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`
   return shell({
     url: doc.url,
     title: doc.title,
-    bodyClass: 'doc',
+    bodyClass: converted.wide ? 'doc doc-tool' : 'doc',
     tab: 'sections',
     tabCurrent: 'true',
     back: { url: parent.url, title: parent.title || 'Home' },
-    main: (r) => `<article class="wrap narrow">
+    main: (r) => `<article class="wrap${converted.wide ? '' : ' narrow'}">
 ${crumbs(parent.trail, r)}
 <h1>${esc(doc.title)}</h1>
 <p class="meta">Updated ${esc(updated)}</p>

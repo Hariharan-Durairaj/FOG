@@ -3,7 +3,7 @@ import path from 'node:path';
 import config from '../config.mjs';
 import { slugify, uniqueSlug } from './util.mjs';
 
-const DOC = /\.(docx|pdf|url)$/i;
+const DOC = /\.(docx|pdf|url|html?)$/i;
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 const ICON = /^icon\.(svg|png)$/i;
 const OLD_COVER = /^cover\.(jpe?g|png)$/i;
@@ -13,7 +13,7 @@ const ignored = (name) => /^(_|\.|~\$)/.test(name);
 // OneDrive does not allow "/" or ":" in names, so editors use look-alike characters.
 export const displayName = (name) =>
   name
-    .replace(/\.(docx|pdf|url|jpe?g|png|webp)$/i, '')
+    .replace(/\.(docx|pdf|url|html?|jpe?g|png|webp)$/i, '')
     .replace(ORDER, '')
     .replace(/[∕⁄／]/g, '/')
     .replace(/[꞉∶：]/g, ':')
@@ -26,7 +26,7 @@ const inOrder = (a, b) =>
 
 /**
  * Reads the content folder into a tree.
- * Folder = section, .docx = document, icon.svg/icon.png = icon, other images = pictures.
+ * Folder = section, .docx/.pdf/.url = document, .html = interactive tool, icon.svg/icon.png = icon, other images = pictures.
  */
 export async function scan(root) {
   async function walk(dir, parent) {
@@ -47,8 +47,11 @@ export async function scan(root) {
     if (parent) node.url = `${parent.url}${uniqueSlug(slugify(node.title), parent.slugs)}/`;
 
     // Folders claim their addresses first, so adding a document never moves a folder.
+    // "Save as web page" puts a page's pictures in a folder beside it ("Name_files"): not a section
+    const pages = new Set(entries.filter((e) => e.isFile() && /\.html?$/i.test(e.name)).map((e) => e.name.replace(/\.html?$/i, '').toLowerCase()));
+    const besidePage = (name) => /[_.]files$/i.test(name) && pages.has(name.replace(/[_.]files$/i, '').toLowerCase());
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
+      if (!entry.isDirectory() || besidePage(entry.name)) continue;
       // The home page folder holds home screen extras, not a section
       if (!parent && entry.name.trim().toLowerCase() === config.home.folder.toLowerCase()) {
         node.homeDir = path.join(dir, entry.name);
@@ -62,7 +65,7 @@ export async function scan(root) {
       if (DOC.test(entry.name)) {
         const title = displayName(entry.name);
         const { mtime } = await fs.stat(file);
-        node.docs.push({ title, file, mtime, section: node, slug: uniqueSlug(slugify(title), slugs), pdf: /\.pdf$/i.test(entry.name), link: /\.url$/i.test(entry.name) });
+        node.docs.push({ title, file, mtime, section: node, slug: uniqueSlug(slugify(title), slugs), pdf: /\.pdf$/i.test(entry.name), link: /\.url$/i.test(entry.name), tool: /\.html?$/i.test(entry.name) });
       } else if (ICON.test(entry.name)) {
         if (!node.iconFile || /\.svg$/i.test(entry.name)) node.iconFile = file;
       } else if (OLD_COVER.test(entry.name)) {

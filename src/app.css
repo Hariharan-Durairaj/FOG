@@ -403,6 +403,15 @@ h1 { font-size: 1.55rem; font-weight: 750; overflow-wrap: anywhere; }
 .contents a { display: block; padding: 11px 0; color: var(--link); font-weight: 550; text-decoration: none; }
 .contents a:hover { text-decoration: underline; }
 
+/* Interactive tools (.html): a sandboxed frame. It grows to fit when the tool reports its height,
+   otherwise it has a fixed height and scrolls inside. Hidden until the tool has the guide's theme. */
+.tool { margin-top: 20px; }
+.tool-frame { display: block; width: 100%; height: 75vh; min-height: 320px; border: 0; background: transparent; opacity: 0; transition: opacity .15s ease; }
+.tool-frame.sized { min-height: 0; }
+.tool-frame.shown { opacity: 1; }
+.doc-tool .tool-frame:not(.sized) { border: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .tool-frame { transition: none; } }
+
 .prose { margin-top: 20px; }
 .prose > :first-child { margin-top: 0; }
 .prose p, .prose ul, .prose ol, .prose blockquote, .prose .table-scroll { margin: 0 0 14px; }

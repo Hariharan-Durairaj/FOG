@@ -1,0 +1,77 @@
+FOG INTERACTIVE TOOL SPECIFICATION
+For the FOG Tool Builder agent and for anyone writing a tool by hand.
+
+1. WHAT A TOOL IS
+An interactive tool is one .html file (for example a calculator) placed in the FOG OneDrive folder. The guide shows it inside a page, with the guide's own header, page title and bottom bar around it. The file name (without .html) is the page title, so name the file exactly as the tool should be called, for example "Sandbag Planning Calculator.html".
+
+The guide places the tool in a closed (sandboxed) frame:
+- Its scripts run, but it cannot read or change the guide, cannot use localStorage, sessionStorage or cookies, and cannot read window.parent.document. Wrap any such use in try { } catch (e) { } so the tool still works.
+- It is saved with the guide, so it works offline. It must not need the internet.
+- Links open in a new tab. alert() and confirm() work but should be avoided.
+- Search in the guide finds the visible text of the tool (labels, hints, method, note).
+
+2. MESSAGES WITH THE GUIDE (the template already does all of this)
+Inside the guide, window.parent !== window. Then the tool:
+- hides its own header (the guide shows the page title),
+- sends its height whenever it changes, so the frame grows and the page scrolls as one:
+    parent.postMessage({ type: 'fog:tool-height', height: <pixels> }, '*')
+- sends, once started:
+    parent.postMessage({ type: 'fog:tool-ready' }, '*')
+- listens for the guide's settings and applies them (after tool-ready and whenever the reader changes the menu):
+    { type: 'fog:settings', theme: 'light' | 'dark', textSize: 'normal' | 'large' | 'larger' }
+  theme sets <html data-theme="dark">; textSize sets <html data-text-size="large|larger"> (font-size 112.5% / 125%).
+A tool that sends no messages still works, but is shown in a fixed-height box with its own scroll bar, and does not follow dark mode or text size.
+
+Opened on its own (for testing), the tool shows its own navy header and uses the phone's light or dark setting.
+
+3. LOOK (do not change)
+Light colours:
+  --ink #1e3d78 (SES Navy: buttons, totals, header)   --ink-deep #16305f (pressed)
+  --text #1e3d78   --muted #566079   --bg #f4f6fa   --card #ffffff   --press #e9eef6
+  --line #dde2eb   --line-strong #7d859a   --accent #ff6600 (SES Orange: thin lines under totals and header)
+  --accent-soft #fff0e5   --focus #d95700   --ok #17703a   --ok-soft #e6f4ec   --warn #a33a00
+Dark colours:
+  --ink #152b54   --ink-deep #0f1f3d   --text #e8e9eb   --muted #a3a6ac   --bg #111213   --card #1c1d20
+  --press #2b2d31   --line #313338   --line-strong #7b7f87   --accent #d95700   --accent-soft #2e2721
+  --focus #ff7a1a   --ok #7fd6a0   --ok-soft #16281e   --warn #ffb27a
+Shapes: square corners everywhere, 1 px borders, no shadows, no gradients, no emoji.
+Type: system font (system-ui), body 1rem/1.45. Section headings are small uppercase muted labels. Big numbers are bold with tabular figures.
+Inside the guide the tool's background is transparent so the guide's page shows through.
+
+4. LAYOUT
+- Phones first. One column: inputs, then results. From 880 px wide: inputs left, results right.
+- Each number input is a card: label (bold) with a short hint under it, then [ − ] [ value + unit ] [ + ] at least 56 px tall, then up to 5 quick-pick buttons. Typing is allowed; wrong values show a short orange message and the last good value is kept.
+- Choices (for example Pre-filled / Un-filled) are a row of 2 to 4 buttons; the chosen one is navy.
+- Results: 1 to 3 navy total boxes with an orange line under them, then label/number rows, then ONE status message: green (ok) when the plan works, orange (warn) when it does not, saying by how much.
+- A "How this is calculated" section (closed by default) lists every formula in plain English.
+- A short note at the end: planning guide only, and the limits of the method (breaks, fatigue, weather, site access...).
+- A Reset button that needs a second tap ("Tap again to reset").
+
+5. WORDS
+- Australian English (metres, litres, organisation). Plain words. Labels say what to enter, hints say how.
+- Units always shown (m, m³, hrs, people, %, kg). Times over an hour also shown as "2 h 30 min".
+- Numbers formatted en-AU (2,000; 6.9). Round counts of people, bags and items UP to whole numbers unless the method says otherwise. Show the exact value under a rounded one where it helps ("Exact: 8.25 people").
+- Status messages are full sentences: "Achievable with 10 people, with 20 min to spare." / "Exceeds available time by 45 min. About 4 more people needed."
+
+6. ACCURACY
+- Every constant (rate, factor, size) comes from the source workbook or from the person asking, with its source written in a comment next to it.
+- Formulas match the workbook exactly, including rounding and the order it is applied.
+- Divide-by-zero and empty values never show NaN or Infinity: show "–" and a message.
+- Test at least 3 cases against the workbook before delivering: defaults, a typical job, an edge case.
+
+7. CHECKLIST before delivering
+[ ] One file; no external files, fonts, scripts, images, fetch or tracking.
+[ ] Starts from the template; only the TOOL SETTINGS block and <title> changed (or minimal additions in the same style).
+[ ] Title and file name match.
+[ ] Every input has a label, unit, sensible min/max and step; defaults match the workbook's example.
+[ ] Results update on every change; no NaN/Infinity; status message correct in both ok and warn cases.
+[ ] "How this is calculated" lists all formulas; disclaimer note present.
+[ ] Test table (3+ cases) matches the workbook.
+[ ] Works opened on its own in a browser, light and dark.
+[ ] No personal information; does not claim to be approved.
+
+8. AFTER DELIVERY (tell the user)
+1. Open the .html file in Edge (or on a phone) and try it.
+2. Check the results against the original workbook or method, and ask a second person to check.
+3. Put the file in the right folder of the FOG OneDrive folder. Start the name with "_" to keep it hidden while testing; remove the "_" to publish.
+4. It appears in the guide within about 15 minutes. Check it there on a phone, in light and dark.
