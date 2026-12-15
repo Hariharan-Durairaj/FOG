@@ -110,6 +110,13 @@ parent.postMessage({ type: 'fog:tool-height', height: 900 }, '*'); parent.postMe
     fs.writeFileSync(path.join(deep, '07 Broken tool.html'), 'just text, not a page');
   }
 
+  // Every file type the build reads must also pass the OneDrive download filter
+  for (const file of ['.github/workflows/publish.yml', 'bin/sync.sh']) {
+    const allowed = (fs.readFileSync(path.join(appDir, file), 'utf8').match(/--filter '\+ \*\.\{([^}]+)\}'/) || [])[1]?.split(',') || [];
+    const needed = ['docx', 'pdf', 'url', 'html', 'htm', 'jpg', 'jpeg', 'png', 'webp', 'svg'].filter((ext) => !allowed.includes(ext));
+    check(needed.length === 0, `${file}: OneDrive download includes every file type the build reads`, needed.join(' '));
+  }
+
   const report = build();
   linkServer.kill();
   {
